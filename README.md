@@ -11,17 +11,6 @@ The web version (`index.html`, `style.css`, `sim.js`, `app.js`) runs 100% client
 3. **Part 3 — Activity 2: Dominance:** Side-by-side comparison of additive vs. dominant narrow-sense heritability ($h^2$) with a single-locus genotype-to-phenotype chart.
 4. **Part 4 — Epistasis & Full Sandbox:** All parameters unlocked, classroom presets, optional random seed, and CSV export.
 
-### Preview locally
-Simply double-click `index.html` to open it in your browser (an internet connection is used to load Plotly.js from CDN).
-
-### Publish on GitHub Pages
-1. Push this repository to GitHub.
-2. Go to **Settings → Pages**.
-3. Under **Build and deployment**, set **Source** to **Deploy from a branch**, select your default branch (`main`), and choose **`/ (root)`**.
-4. Click **Save** — GitHub Pages will publish the interactive notebook at `https://agilgom.github.io/heritability/`.
-
----
-
 ## Original Pluto.jl Notebook
 
 ### Prerequisites
@@ -43,4 +32,3 @@ using Pluto
 Pluto.run()
 ```
 3. Open `heritability_simulations.jl` in Pluto and use the sliders to explore the simulations.
-
