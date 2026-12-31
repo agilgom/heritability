@@ -43,3 +43,4 @@ using Pluto
 Pluto.run()
 ```
 3. Open `heritability_simulations.jl` in Pluto and use the sliders to explore the simulations.
+
