@@ -18,7 +18,7 @@ Simply double-click `index.html` to open it in your browser (an internet connect
 1. Push this repository to GitHub.
 2. Go to **Settings → Pages**.
 3. Under **Build and deployment**, set **Source** to **Deploy from a branch**, select your default branch (`main`), and choose **`/ (root)`**.
-4. Click **Save** — GitHub Pages will publish the interactive notebook at `https://<your-username>.github.io/heritability_simulations/`.
+4. Click **Save** — GitHub Pages will publish the interactive notebook at `https://agilgom.github.io/heritability/`.
 
 ---
 
