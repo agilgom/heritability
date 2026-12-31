@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Heritability Simulations — Interactive Activity Notebook</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" defer></script>
+  <script src="sim.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="notebook-layout">
+    <!-- Sticky Table of Contents -->
+    <aside class="toc" aria-label="Notebook Navigation">
+      <p class="toc-title">Activity Notebook</p>
+      <nav>
+        <a href="#intro">Overview &amp; Model</a>
+        <a href="#part-1">1. Your 4 Pumpkins</a>
+        <a href="#part-2">2. Activity 1: Additive Traits</a>
+        <a href="#part-3">3. Activity 2: Dominance</a>
+        <a href="#part-4">4. Epistasis &amp; Full Sandbox</a>
+      </nav>
+      <div class="toc-meta">
+        Classroom activity originally developed by <strong>John True</strong> (Stony Brook University) for
+        <strong>Ecological Genetics</strong>. Simulator created by
+        <a href="https://alexgilgomez.netlify.app/" target="_blank" rel="noopener">Alejandro Gil Gomez</a>.
+      </div>
+    </aside>
+
+    <!-- Main Notebook Content -->
+    <main>
+      <header class="hero" id="intro">
+        <span class="hero-badge">Quantitative Genetics Interactive Lab</span>
+        <h1>Heritability Simulations</h1>
+        <p>
+          Explore how additive genetic effects, dominance, epistasis, environmental noise, and
+          sampling variation shape parent–offspring regression and narrow-sense heritability (<em>h</em><sup>2</sup>).
+        </p>
+      </header>
+
+      <!-- Overview -->
+      <section class="activity-section">
+        <div class="section-kicker">Background</div>
+        <h2>From Classroom Pumpkins to Narrow-Sense Heritability</h2>
+        <p>
+          In the classroom activity, <strong>30 groups of 4 students</strong> each manage
+          <strong>4 pumpkins</strong> whose diameters (in cm) are controlled by <strong>6 diploid loci</strong>
+          plus random environmental variation rolled on a die (&minus;3, &minus;2, &minus;1, +1, +2, +3 cm).
+          Each group selects its 2 largest pumpkins to cross with each other, and its 2 smallest pumpkins to cross
+          with each other, then measures the resulting offspring.
+        </p>
+        <div class="equation-box">
+          Phenotype (P) = Baseline (10 cm) + Genetic Value (G) + Environmental Effect (E)<br />
+          Mid-offspring = b<sub>0</sub> + h<sup>2</sup> &middot; Mid-parent &nbsp;&nbsp;(slope &approx; narrow-sense heritability h<sup>2</sup> = V<sub>A</sub> / V<sub>P</sub>)
+        </div>
+        <div class="callout callout-goal">
+          <strong class="callout-label">Learning Goals</strong>
+          Step through Parts 1–4 below to see (1) how Mendelian segregation and die-roll noise work for a single
+          group, (2) why estimates of <em>h</em><sup>2</sup> fluctuate from semester to semester, (3) how dominance
+          lowers narrow-sense heritability, and (4) how epistasis and environmental variance alter selection response.
+        </div>
+      </section>
+
+      <!-- PART 1: Single-Group Walkthrough -->
+      <section class="activity-section" id="part-1">
+        <div class="section-kicker">Part 1 &middot; Single-Group Walkthrough</div>
+        <h2>Meet Your 4 Pumpkins</h2>
+        <p>
+          Before simulating hundreds of semesters, watch what happens inside <strong>one student group</strong>.
+          Each pumpkin starts with a baseline diameter of 10 cm, 6 loci (at least 3 heterozygous, color-coded by
+          genotype), and a die roll for environmental variation. The two smallest parents are crossed to make 2 small-lineage
+          offspring, and the two largest parents are crossed to make 2 large-lineage offspring.
+        </p>
+
+        <div class="control-panel">
+          <div class="btn-row" style="margin-top: 0;">
+            <button id="p1-run" class="btn btn-primary" type="button">Generate 4 Pumpkins &amp; Cross</button>
+            <label for="p1-mode" style="font-size: 0.86rem; font-weight: 600; margin-left: 0.4rem;">Genetic Rule:</label>
+            <select id="p1-mode">
+              <option value="additive">Activity 1: Purely Additive (A1A1 = +2, A1A2 = +1, A2A2 = 0)</option>
+              <option value="dominant">Activity 2: Complete Dominance (A1A1 = +2, A1A2 = +2, A2A2 = 0)</option>
+            </select>
+          </div>
+        </div>
+
+        <h3>Selection &amp; Fertilization (Top &rarr; Down by Locus, Assuming No Genetic Linkage)</h3>
+        <div id="p1-legend" class="geno-legend"></div>
+        <div id="p1-crosses" class="cross-panels"></div>
+
+        <details class="checkpoint">
+          <summary>Check Your Understanding: Why doesn't the largest parent always have the highest genetic value?</summary>
+          <div class="checkpoint-body">
+            Because selection acts on <strong>phenotype (G + E)</strong>, not genotype alone. A pumpkin with a modest
+            genetic value that rolled a <strong>+3 cm</strong> environmental bonus can outrank a genetically superior
+            pumpkin that rolled <strong>&minus;3 cm</strong>. When that lucky parent reproduces, it only passes on its
+            alleles—not its lucky die roll—causing offspring to regress toward the population mean.
+          </div>
+        </details>
+      </section>
+
+      <!-- PART 2: Activity 1 — Additive Genetics -->
+      <section class="activity-section" id="part-2">
+        <div class="section-kicker">Part 2 &middot; Activity 1: Additive Traits</div>
+        <h2>Scaling Up Across Semesters</h2>
+        <p>
+          Now we combine all groups in a class (typically 30 groups = 60 midparent–midoffspring pairs per semester)
+          and repeat the experiment across many simulated semesters. Each faint <span style="color: var(--red); font-weight: 600;">red line</span>
+          is one semester's regression, and the thick <span style="color: var(--blue); font-weight: 600;">blue line</span>
+          is the pooled regression across all semesters.
+        </p>
+
+        <div class="control-panel">
+          <div class="controls-grid">
+            <div class="control-item">
+              <div class="control-header">
+                <label for="a1-sims">Semesters (simulations)</label>
+                <span class="control-value" id="a1-sims-val">200</span>
+              </div>
+              <input id="a1-sims" type="range" min="1" max="500" step="1" value="200" />
+            </div>
+            <div class="control-item">
+              <div class="control-header">
+                <label for="a1-groups">Groups per semester</label>
+                <span class="control-value" id="a1-groups-val">30</span>
+              </div>
+              <input id="a1-groups" type="range" min="2" max="30" step="1" value="30" />
+            </div>
+            <div class="control-item">
+              <div class="control-header">
+                <label for="a1-env-mult">Env. multiplier</label>
+                <span class="control-value" id="a1-env-mult-val">1.0</span>
+              </div>
+              <input id="a1-env-mult" type="range" min="0" max="3" step="0.5" value="1" />
+            </div>
+            <div class="control-item">
+              <div class="control-header">
+                <label for="a1-env-type">Environment distribution</label>
+              </div>
+              <select id="a1-env-type">
+                <option value="Uniform" selected>Uniform die (-3..+3)</option>
+                <option value="Normal">Normal (0, SD)</option>
+              </select>
+            </div>
+            <div class="control-item" id="a1-sd-wrap">
+              <div class="control-header">
+                <label for="a1-env-sd">Normal SD</label>
+                <span class="control-value" id="a1-env-sd-val">2.0</span>
+              </div>
+              <input id="a1-env-sd" type="range" min="0" max="3" step="0.5" value="2" />
+            </div>
+          </div>
+          <div class="btn-row">
+            <button id="a1-rerun" class="btn btn-primary" type="button">Re-run Semesters</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid" id="a1-kpis"></div>
+
+        <div class="plot-grid-2">
+          <div id="a1-plot-reg" class="plot-box"></div>
+          <div id="a1-plot-dist" class="plot-box"></div>
+        </div>
+
+        <div class="callout callout-try">
+          <strong class="callout-label">Try This!</strong>
+          Slide <strong>Env. multiplier</strong> down to <code>0</code> (no environmental noise) and watch what
+          happens to <em>h</em><sup>2</sup> and <em>R</em><sup>2</sup>. Then slide <strong>Groups per semester</strong>
+          down to <code>5</code> with <code>Env. multiplier = 1.5</code>—notice how often a small class gets a
+          negative estimated heritability (<em>h</em><sup>2</sup> &le; 0) purely from sampling error!
+        </div>
+
+        <details class="checkpoint">
+          <summary>Check Your Understanding: Why are slope and intercept negatively correlated in the second plot?</summary>
+          <div class="checkpoint-body">
+            Every OLS regression line must pass through the centroid (<em>x&#772;</em>, <em>y&#772;</em>), which is
+            around (16 cm, 16 cm) here. Because <em>b</em><sub>0</sub> = <em>y&#772;</em> &minus; <em>h</em><sup>2</sup><em>x&#772;</em>,
+            whenever a semester randomly produces a steeper slope <em>h</em><sup>2</sup>, the line pivots around
+            (16, 16) and its y-intercept <em>b</em><sub>0</sub> drops proportionally.
+          </div>
+        </details>
+      </section>
+
+      <!-- PART 3: Activity 2 — Dominance -->
+      <section class="activity-section" id="part-3">
+        <div class="section-kicker">Part 3 &middot; Activity 2: Dominance</div>
+        <h2>How Dominance Changes Narrow-Sense Heritability</h2>
+        <p>
+          In the second classroom activity, allele <code>A1</code> is dominant over <code>A2</code> so that
+          <code>A1A2</code> has the same diameter contribution (+2 cm) as <code>A1A1</code>, while
+          <code>A2A2</code> contributes 0 cm. Using Falconer's dominance parameter <em>d</em>, a dominant locus
+          contributes:
+        </p>
+        <div class="equation-box">
+          G(A<sub>2</sub>A<sub>2</sub>) = 2&middot;A<sub>2</sub> &nbsp;|&nbsp;
+          G(A<sub>1</sub>A<sub>2</sub>) = (A<sub>1</sub> + A<sub>2</sub>) + d&middot;(A<sub>1</sub> &minus; A<sub>2</sub>) &nbsp;|&nbsp;
+          G(A<sub>1</sub>A<sub>1</sub>) = 2&middot;A<sub>1</sub>
+        </div>
+        <p>
+          Here <strong>d = 0</strong> is purely additive, <strong>d = 1</strong> is complete dominance of <code>A1</code>,
+          <strong>d &gt; 1</strong> is overdominance, and <strong>d &lt; 0</strong> reverses dominance toward <code>A2</code>.
+        </p>
+
+        <div class="control-panel">
+          <div class="controls-grid">
+            <div class="control-item">
+              <div class="control-header">
+                <label for="a2-dom-loci">Dominant loci (out of 6)</label>
+                <span class="control-value" id="a2-dom-loci-val">6</span>
+              </div>
+              <input id="a2-dom-loci" type="range" min="0" max="6" step="1" value="6" />
+            </div>
+            <div class="control-item">
+              <div class="control-header">
+                <label for="a2-d">Dominance effect (d)</label>
+                <span class="control-value" id="a2-d-val">1.00</span>
+              </div>
+              <input id="a2-d" type="range" min="-2" max="2" step="0.25" value="1" />
+              <span class="control-hint" id="a2-d-label">Complete dominance (A1A2 = A1A1)</span>
+            </div>
+            <div class="control-item">
+              <div class="control-header">
+                <label for="a2-env-mult">Env. multiplier</label>
+                <span class="control-value" id="a2-env-mult-val">1.0</span>
+              </div>
+              <input id="a2-env-mult" type="range" min="0" max="3" step="0.5" value="1" />
+            </div>
+          </div>
+          <div class="btn-row">
+            <button id="a2-rerun" class="btn btn-primary" type="button">Re-run Comparison</button>
+          </div>
+        </div>
+
+        <div class="compare-banner" id="a2-compare"></div>
+
+        <div id="a2-plot-locus" class="plot-box plot-box-compact"></div>
+        <div id="a2-plot-reg" class="plot-box"></div>
+
+        <details class="checkpoint">
+          <summary>Check Your Understanding: Why does complete dominance reduce h<sup>2</sup> even when there is zero environmental noise?</summary>
+          <div class="checkpoint-body">
+            Parents pass on <strong>single alleles</strong>, not diploid genotypes. Under complete dominance, two large
+            heterozygote parents (<code>A1A2 &times; A1A2</code>) both have the maximum phenotype (+2 cm at that locus),
+            yet 25% of their offspring inherit <code>A2A2</code> (0 cm). That non-additive dominance variance
+            (<em>V</em><sub>D</sub>) contributes to broad-sense heritability (<em>H</em><sup>2</sup>) but not to
+            parent–offspring resemblance (<em>h</em><sup>2</sup> = <em>V</em><sub>A</sub> / <em>V</em><sub>P</sub>).
+          </div>
+        </details>
+      </section>
+
+      <!-- PART 4: Epistasis & Full Sandbox -->
+      <section class="activity-section" id="part-4">
+        <div class="section-kicker">Part 4 &middot; Epistasis &amp; Open Exploration</div>
+        <h2>Full Quantitative Genetics Sandbox</h2>
+        <p>
+          All parameters from the original Pluto notebook are unlocked below, including <strong>threshold epistasis</strong>
+          (adding a bonus or penalty when at least <em>N</em> loci have a value &ge; 1). Use the classroom presets or
+          design your own experiment, and download the simulated data as CSV for further analysis in R, Python, or Excel.
+        </p>
+
+        <div class="control-panel">
+          <div class="btn-row" style="margin-top: 0; margin-bottom: 1rem;">
+            <span style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Presets:</span>
+            <button class="btn btn-preset" data-preset="additive" type="button">Activity 1: Additive</button>
+            <button class="btn btn-preset" data-preset="dominance" type="button">Activity 2: Complete Dominance</button>
+            <button class="btn btn-preset" data-preset="overdominance" type="button">Overdominance (d = 2)</button>
+            <button class="btn btn-preset" data-preset="epistasis" type="button">Threshold Epistasis</button>
+            <button class="btn btn-preset" data-preset="highNoise" type="button">High Env. Noise</button>
+            <button class="btn btn-preset" data-preset="zeroNoise" type="button">No Env. Noise</button>
+          </div>
+
+          <div class="controls-grid">
+            <div class="control-item">
+              <div class="control-header"><label for="sb-sims">Simulations</label><span class="control-value" id="sb-sims-val">200</span></div>
+              <input id="sb-sims" type="range" min="1" max="500" step="1" value="200" />
+            </div>
+            <div class="control-item">
+              <div class="control-header"><label for="sb-groups">Groups / sim</label><span class="control-value" id="sb-groups-val">30</span></div>
+              <input id="sb-groups" type="range" min="2" max="30" step="1" value="30" />
+            </div>
+            <div class="control-item">
+              <div class="control-header"><label for="sb-baseline">Baseline (cm)</label><span class="control-value" id="sb-baseline-val">10</span></div>
+              <input id="sb-baseline" type="range" min="-20" max="20" step="1" value="10" />
+            </div>
+            <div class="control-item">
+              <div class="control-header"><label for="sb-loci">Number of loci</label><span class="control-value" id="sb-loci-val">6</span></div>
+              <input id="sb-loci" type="range" min="1" max="15" step="1" value="6" />
+            </div>
+            <div class="control-item">
+              <div class="control-header"><label for="sb-min-het">Min. het. loci</label><span class="control-value" id="sb-min-het-val">3</span></div>
+              <input id="sb-min-het" type="range" min="0" max="6" step="1" value="3" />
+            </div>
+            <div class="control-item">
+              <div class="control-header"><label for="sb-dom">Dominant loci</label><span class="control-value" id="sb-dom-val">2</span></div>
+              <input id="sb-dom" type="range" min="0" max="6" step="1" value="2" />
+            </div>
+            <div class="control-item">
+              <div class="control-header"><label for="sb-a1">Effect A1</label><span class="control-value" id="sb-a1-val">1</span></div>
+              <input id="sb-a1" type="range" min="-3" max="3" step="0.5" value="1" />
+            </div>
+            <div class="control-item">
+              <div class="control-header"><label for="sb-a2">Effect A2</label><span class="control-value" id="sb-a2-val">0</span></div>
+              <input id="sb-a2" type="range" min="-3" max="3" step="0.5" value="0" />
+            </div>
+            <div class="control-item">
+              <div class="control-header"><label for="sb-d">Dominance (d)</label><span class="control-value" id="sb-d-val">0.00</span></div>
+              <input id="sb-d" type="range" min="-2" max="2" step="0.25" value="0" />
+            </div>
+            <div class="control-item">
+              <div class="control-header"><label for="sb-env-type">Env. distribution</label></div>
+              <select id="sb-env-type">
+                <option value="Uniform" selected>Uniform die (-3..+3)</option>
+                <option value="Normal">Normal (0, SD)</option>
+              </select>
+            </div>
+            <div class="control-item">
+              <div class="control-header"><label for="sb-env-mult">Env. multiplier</label><span class="control-value" id="sb-env-mult-val">1.0</span></div>
+              <input id="sb-env-mult" type="range" min="0" max="3" step="0.5" value="1" />
+            </div>
+            <div class="control-item">
+              <div class="control-header"><label for="sb-env-sd">Normal SD</label><span class="control-value" id="sb-env-sd-val">2.0</span></div>
+              <input id="sb-env-sd" type="range" min="0" max="3" step="0.5" value="2" />
+            </div>
+            <div class="control-item">
+              <div class="control-header"><label for="sb-epistasis">Epistasis</label></div>
+              <select id="sb-epistasis">
+                <option value="false" selected>Off</option>
+                <option value="true">On</option>
+              </select>
+            </div>
+            <div class="control-item">
+              <div class="control-header"><label for="sb-epi-level">Epistasis threshold (loci)</label><span class="control-value" id="sb-epi-level-val">3</span></div>
+              <input id="sb-epi-level" type="range" min="1" max="6" step="1" value="3" />
+            </div>
+            <div class="control-item">
+              <div class="control-header"><label for="sb-epi-val">Epistasis bonus (cm)</label><span class="control-value" id="sb-epi-val-val">10</span></div>
+              <input id="sb-epi-val" type="range" min="-10" max="10" step="1" value="10" />
+            </div>
+            <div class="control-item">
+              <div class="control-header"><label for="sb-seed">Random seed (optional)</label></div>
+              <input id="sb-seed" type="number" placeholder="Random" />
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button id="sb-rerun" class="btn btn-primary" type="button">Re-run Simulation</button>
+            <button id="sb-csv" class="btn" type="button">Download CSV</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid" id="sb-kpis"></div>
+
+        <div class="plot-grid-2">
+          <div id="sb-plot-reg" class="plot-box"></div>
+          <div id="sb-plot-dist" class="plot-box"></div>
+        </div>
+      </section>
+
+      <footer>
+        Interactive web notebook adapted from
+        <a href="heritability_simulations.jl">heritability_simulations.jl</a> &middot; Runs 100% client-side in your browser.
+      </footer>
+    </main>
+  </div>
+</body>
+</html>
