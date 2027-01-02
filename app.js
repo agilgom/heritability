@@ -125,12 +125,12 @@
       },
     ];
 
-    const subtitle = `y = ${fmt(pooled.slope, 3)}x + ${fmt(pooled.intercept, 2)} (R² = ${fmt(pooled.r2, 3)}) | ${params.numberLoci} loci (${params.numberOfDom} dom), d=${params.effectD}, Env=${params.envType} ×${params.envEffect}`;
+    const subtitle = `y = ${fmt(pooled.slope, 3)}x + ${fmt(pooled.intercept, 2)} (R² = ${fmt(pooled.r2, 3)}) | ${params.numberLoci} loci (${params.numberOfDom} dom), d=${params.effectD}`;
 
     const layout = {
       title: {
-        text: `<b>${titlePrefix}</b><br><span style="font-size:12px;color:#58635c">${subtitle}</span>`,
-        font: { size: 14, color: "#1c211e" },
+        text: `<b>${titlePrefix}</b><br><span style="font-size:11px;color:#58635c">${subtitle}</span>`,
+        font: { size: 13, color: "#1c211e" },
       },
       xaxis: { title: "Midparent diameter (cm)", gridcolor: "#eceee9", zeroline: false },
       yaxis: { title: "Midoffspring diameter (cm)", gridcolor: "#eceee9", zeroline: false },
@@ -229,8 +229,8 @@
 
     const layout = {
       title: {
-        text: `<b>Distribution of Semester Slopes (h²) &amp; Intercepts</b><br><span style="font-size:12px;color:#58635c">Red diamond &amp; crosshair: Mean slope = ${fmt(avgSlope, 3)}, Mean intercept = ${fmt(avgIntercept, 2)} cm</span>`,
-        font: { size: 14, color: "#1c211e" },
+        text: `<b>Semester Slopes (h²) &amp; Intercepts</b><br><span style="font-size:11px;color:#58635c">Mean slope = ${fmt(avgSlope, 3)}, Mean intercept = ${fmt(avgIntercept, 2)} cm</span>`,
+        font: { size: 13, color: "#1c211e" },
       },
       showlegend: false,
       bargap: 0.05,

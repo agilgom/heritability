@@ -38,9 +38,9 @@ body {
 /* Layout */
 .notebook-layout {
   display: grid;
-  grid-template-columns: 240px minmax(0, 920px);
-  gap: 2.5rem;
-  max-width: 1240px;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 2rem;
+  max-width: 1440px;
   margin: 0 auto;
   padding: 2rem 1.5rem 5rem;
 }
@@ -706,8 +706,14 @@ input[type="number"] {
 
 .plot-grid-2 {
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem;
+  margin: 0.9rem 0;
+}
+
+.plot-grid-2 .plot-box {
+  margin: 0;
+  min-width: 0;
 }
 
 /* Dominance comparison strip */
@@ -746,6 +752,10 @@ footer a {
     grid-template-columns: 1fr;
     gap: 1.25rem;
     padding: 1rem 1rem 3rem;
+  }
+
+  .plot-grid-2 {
+    grid-template-columns: 1fr;
   }
 
   .toc {
